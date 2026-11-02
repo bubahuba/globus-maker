@@ -1,7 +1,13 @@
-PROCESSOR_URL=http://localhost:8080
-# Must be reachable by the processor so it can PUT preview files + zip.
-# Local Docker processor → host.docker.internal; remote processor → public API URL.
-API_CALLBACK_ORIGIN=http://host.docker.internal:8787
+# --- Local processor (Docker) + local API ---
+# PROCESSOR_URL=http://localhost:8080
+# API_CALLBACK_ORIGIN=http://host.docker.internal:8787
+# npm run dev
+
+# --- Local FE + API, remote processor ---
+PROCESSOR_URL=https://globus-processor.rgb.sk
+# Optional: public URL of THIS machine's API (tunnel to http://localhost:8787)
+# API_CALLBACK_ORIGIN=https://YOUR-SUBDOMAIN.trycloudflare.com
+# Start without Docker: npm run dev -- --no-processor
 
 # Monitor host with PHP /globe-preview list+save (FE /latest-planet archive proxy).
 MONITOR_ORIGIN=https://rgb.sk

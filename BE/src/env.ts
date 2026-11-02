@@ -1,3 +1,42 @@
+/** Ensure processor callbacks use an absolute URL (httpx requires http/https). */
+export function normalizeApiCallbackOrigin(origin: string): string {
+  const trimmed = origin.trim().replace(/\/+$/, "");
+  if (!trimmed) return "";
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return `http://${trimmed}`;
+  }
+  return trimmed;
+}
+
+export function isLocalProcessorUrl(processorUrl: string | undefined): boolean {
+  const base = (processorUrl ?? "").trim().replace(/\/+$/, "");
+  if (!base) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(base);
+}
+
+/**
+ * Origin the remote processor uses for PATCH progress and PUT previews/zip.
+ * Returns undefined when callbacks are disabled (`API_CALLBACK_ORIGIN=` / `none`).
+ */
+export function resolveCallbackOriginForJob(
+  env: Env,
+  requestOrigin: string,
+): string | undefined {
+  const configured = env.API_CALLBACK_ORIGIN;
+  if (configured !== undefined && configured.trim() === "") {
+    return undefined;
+  }
+  if (configured && /^(none|off)$/i.test(configured.trim())) {
+    return undefined;
+  }
+  if (configured?.trim()) {
+    const normalized = normalizeApiCallbackOrigin(configured);
+    return normalized || undefined;
+  }
+  const fallback = normalizeApiCallbackOrigin(requestOrigin);
+  return fallback || undefined;
+}
+
 export interface Env {
   ASSETS: Fetcher;
   ARTIFACTS?: R2Bucket;

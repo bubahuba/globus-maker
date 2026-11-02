@@ -128,7 +128,8 @@ export interface TileManifest {
 
 export interface ProcessPayload {
   jobId: string;
-  callbackUrl: string;
+  /** Omitted when the processor cannot reach the API (zip still returned on /process). */
+  callbackUrl?: string;
   manifest: TileManifest;
   mode: JobMode;
   stripes: number;

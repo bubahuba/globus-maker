@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LanguageMenu from '@lib/components/LanguageMenu.svelte';
 	import { page } from '$app/state';
 
 	const links = [
@@ -41,22 +42,23 @@
 			<span>Globe Maker</span>
 		</a>
 
-		<nav class="hidden items-center gap-1 sm:flex" aria-label="Main">
-			{#each links as link (link.href)}
-				<a
-					href={link.href}
-					class="rounded-lg px-3 py-2 text-sm font-medium transition
-						{isActive(link.href)
-						? 'bg-accent-soft-strong text-accent-ink-strong'
-						: 'text-ink-secondary hover:bg-panel-muted hover:text-ink'}"
-					aria-current={isActive(link.href) ? 'page' : undefined}
-				>
-					{link.label}
-				</a>
-			{/each}
-		</nav>
-
-		<button
+		<div class="flex items-center gap-2">
+			<nav class="hidden items-center gap-1 sm:flex" aria-label="Main">
+				{#each links as link (link.href)}
+					<a
+						href={link.href}
+						class="rounded-lg px-3 py-2 text-sm font-medium transition
+							{isActive(link.href)
+							? 'bg-accent-soft-strong text-accent-ink-strong'
+							: 'text-ink-secondary hover:bg-panel-muted hover:text-ink'}"
+						aria-current={isActive(link.href) ? 'page' : undefined}
+					>
+						{link.label}
+					</a>
+				{/each}
+			</nav>
+			<LanguageMenu />
+			<button
 			type="button"
 			class="inline-flex items-center justify-center rounded-lg p-2 text-ink-secondary transition hover:bg-panel-muted sm:hidden"
 			aria-expanded={menuOpen}
@@ -81,7 +83,8 @@
 					/>
 				</svg>
 			{/if}
-		</button>
+			</button>
+		</div>
 	</div>
 
 	{#if menuOpen}

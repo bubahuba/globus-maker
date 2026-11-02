@@ -43,7 +43,7 @@
     }
   ],
   "vars": {
-    "PROCESSOR_URL": "https://globus-processor.rascasone.dev",
+    "PROCESSOR_URL": "https://globus-processor.rgb.sk",
     "PUBLIC_SITE_ORIGIN": "https://globe.rgb.sk",
     "API_CALLBACK_ORIGIN": "https://globe.rgb.sk",
     "MONITOR_ORIGIN": "https://rgb.sk",

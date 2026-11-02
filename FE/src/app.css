@@ -75,6 +75,56 @@ body {
 	color: var(--color-ink);
 }
 
+@property --lang-progress {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+
+.lang-progress {
+	--lang-progress: 0;
+	position: relative;
+	display: inline-grid;
+	flex-shrink: 0;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	background: conic-gradient(
+		var(--color-progress) calc(var(--lang-progress) * 1turn),
+		color-mix(in oklch, var(--color-progress) 25%, transparent) 0
+	);
+	transition: --lang-progress 0.2s;
+}
+
+.lang-progress--idle {
+	background: none;
+}
+
+.lang-progress:not(.lang-progress--idle)::before {
+	content: '';
+	position: absolute;
+	inset: 2.5px;
+	border-radius: 50%;
+	background: var(--color-canvas);
+}
+
+.lang-progress-trigger:hover .lang-progress:not(.lang-progress--idle)::before {
+	background: var(--color-panel-muted);
+}
+
+.lang-progress__label {
+	position: relative;
+	z-index: 1;
+	line-height: 1;
+	font-size: 0.6875rem;
+	font-weight: 600;
+}
+
+.lang-progress--pulse .lang-progress__label {
+	animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
 .leaflet-container {
 	font-family: inherit;
 	height: 100%;

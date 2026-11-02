@@ -1,16 +1,28 @@
 import { serve } from "@hono/node-server";
 import { app } from "./app";
-import type { Env } from "./env";
+import { isLocalProcessorUrl, normalizeApiCallbackOrigin, type Env } from "./env";
 
 const port = Number(process.env.PORT ?? 8787);
+
+const processorUrl = process.env.PROCESSOR_URL ?? "http://localhost:8080";
+const callbackFromEnv = process.env.API_CALLBACK_ORIGIN;
+
+/** Dev defaults: local Docker processor → host gateway; remote processor → no callbacks. */
+let apiCallbackOrigin: string | undefined;
+if (callbackFromEnv !== undefined) {
+  apiCallbackOrigin = callbackFromEnv;
+} else if (isLocalProcessorUrl(processorUrl)) {
+  apiCallbackOrigin = "http://host.docker.internal:8787";
+} else {
+  apiCallbackOrigin = "";
+}
 
 const env: Env = {
   ASSETS: {
     fetch: async () => new Response("Not found", { status: 404 }),
   } as unknown as Fetcher,
-  PROCESSOR_URL: process.env.PROCESSOR_URL ?? "http://localhost:8080",
-  API_CALLBACK_ORIGIN:
-    process.env.API_CALLBACK_ORIGIN ?? "http://host.docker.internal:8787",
+  PROCESSOR_URL: processorUrl,
+  API_CALLBACK_ORIGIN: apiCallbackOrigin,
   MONITOR_ORIGIN: process.env.MONITOR_ORIGIN ?? "https://rgb.sk",
   PAYPAL_MODE: process.env.PAYPAL_MODE,
   PAYPAL_CLIENT_ID: process.env.PAYPAL_CLIENT_ID,
@@ -32,7 +44,15 @@ const executionCtx = {
 
 console.log(`API listening on http://localhost:${port}`);
 console.log(`Processor URL: ${env.PROCESSOR_URL}`);
-console.log(`Processor callback origin: ${env.API_CALLBACK_ORIGIN}`);
+if (apiCallbackOrigin === "") {
+  console.log(
+    "Processor callbacks: disabled (remote processor). Set API_CALLBACK_ORIGIN to a public tunnel URL for live progress/previews.",
+  );
+} else if (apiCallbackOrigin?.trim()) {
+  console.log(`Processor callback origin: ${normalizeApiCallbackOrigin(apiCallbackOrigin)}`);
+} else {
+  console.log("Processor callback origin: (from each job request)");
+}
 console.log(
   `PayPal: ${env.PAYPAL_MODE ?? "sandbox"} / client ${
     env.PAYPAL_CLIENT_ID || env.USER_PAYPAL ? "configured" : "missing"

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import type { Env } from "./env";
+import { resolveCallbackOriginForJob, type Env } from "./env";
 import type {
   JobMode,
   JobRecord,
@@ -258,11 +258,10 @@ async function runJob(
   const stripeH =
     request.mode === "globe" ? stripeHeightPx(request.diameterCm) : 0;
   const mapLayers = validateMapLayers(request.mapLayers);
-  const callbackOrigin = env.API_CALLBACK_ORIGIN ?? origin;
+  const callbackOrigin = resolveCallbackOriginForJob(env, origin);
 
   const payload: ProcessPayload = {
     jobId: job.id,
-    callbackUrl: `${callbackOrigin}/api/jobs/${job.id}/progress`,
     manifest,
     mode: request.mode,
     stripes: request.stripes,
@@ -273,10 +272,27 @@ async function runJob(
     mapLayers,
     mapStyle: buildMapStyle(mapLayers),
     renderPalette: buildRenderPalette(mapLayers),
-    ...(sourceMapName
-      ? { sourceMapUrl: `${callbackOrigin}/api/jobs/${job.id}/files/${sourceMapName}` }
+    ...(callbackOrigin
+      ? {
+          callbackUrl: `${callbackOrigin}/api/jobs/${job.id}/progress`,
+          ...(sourceMapName
+            ? {
+                sourceMapUrl: `${callbackOrigin}/api/jobs/${job.id}/files/${sourceMapName}`,
+              }
+            : {}),
+        }
       : {}),
   };
+
+  if (sourceMapName && !callbackOrigin) {
+    await updateJobProgress(env.ARTIFACTS, job.id, {
+      status: "failed",
+      progress: 0,
+      error:
+        "Uploaded map jobs need API_CALLBACK_ORIGIN set to a URL the remote processor can reach (e.g. a tunnel to :8787).",
+    });
+    return;
+  }
 
   try {
     const current = await getJob(env.ARTIFACTS, job.id);
