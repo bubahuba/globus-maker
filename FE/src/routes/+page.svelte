@@ -113,6 +113,7 @@
 	let jobFiles = $state<string[]>([]);
 	let artifactsAvailable = $state(true);
 	let jobPaid = $state(false);
+	let jobFreeMode = $state(false);
 	let jobUpdatedAt = $state<string | null>(null);
 	let jobManifest = $state<CreateJobResponse['manifest'] | null>(null);
 	let jobStepCurrent = $state<number | undefined>(undefined);
@@ -207,6 +208,7 @@
 		jobFiles = job.files ?? [];
 		artifactsAvailable = job.artifactsAvailable !== false;
 		jobPaid = job.paid === true;
+		jobFreeMode = job.freeMode === true;
 		if (job.updatedAt) jobUpdatedAt = job.updatedAt;
 		if (job.downloadFilename) downloadFilename = job.downloadFilename;
 		else if (job.status === 'complete' && !artifactsAvailable) downloadFilename = null;
@@ -592,6 +594,7 @@
 		jobMode = mode;
 		artifactsAvailable = true;
 		jobPaid = false;
+		jobFreeMode = false;
 		jobUpdatedAt = null;
 		downloadFilename = null;
 		jobManifest = estimateToManifest();
@@ -689,7 +692,7 @@
 							squareSidePx={(jobMode ?? mode) === 'map' ? squareSidePx : undefined}
 							placeName={placeName}
 							{artifactsAvailable}
-							paid={jobPaid}
+							paid={jobPaid || jobFreeMode}
 							onpaid={() => {
 								jobPaid = true;
 							}}

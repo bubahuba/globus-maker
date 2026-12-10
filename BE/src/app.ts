@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { resolveCallbackOriginForJob, type Env } from "./env";
+import { isFreeMode, resolveCallbackOriginForJob, type Env } from "./env";
 import type {
   JobMode,
   JobRecord,
@@ -91,11 +91,16 @@ function processorBase(env: Env): string {
   return (env.PROCESSOR_URL ?? "").replace(/\/$/, "");
 }
 
-/** Globe stripe zip requires a successful PayPal capture; map zip stays free. */
-function canDownloadZip(job: JobRecord): boolean {
+function globeZipUnlocked(job: JobRecord, env: Env): boolean {
+  if (normalizeJobMode(job.request.mode) !== "globe") return true;
+  return job.paid === true || isFreeMode(env);
+}
+
+/** Globe stripe zip requires PayPal capture unless FREE_MODE=on; map zip stays free. */
+function canDownloadZip(job: JobRecord, env: Env): boolean {
   if (job.status !== "complete") return false;
   if (job.artifactsAvailable === false) return false;
-  if (normalizeJobMode(job.request.mode) === "globe" && job.paid !== true) return false;
+  if (!globeZipUnlocked(job, env)) return false;
   return true;
 }
 
@@ -683,7 +688,8 @@ app.get("/api/jobs/:id", async (c) => {
 
   const hasArtifacts = job.artifactsAvailable !== false;
   const mode = normalizeJobMode(job.request.mode);
-  const zipReady = canDownloadZip(job);
+  const zipReady = canDownloadZip(job, c.env);
+  const freeMode = isFreeMode(c.env);
   // Default listing uses zip name; FE swaps .pdf when that format is selected.
   const downloadFilename = jobZipFilename({ ...job.request, mode });
 
@@ -703,10 +709,11 @@ app.get("/api/jobs/:id", async (c) => {
     files: job.files ?? [],
     artifactsAvailable: hasArtifacts,
     paid: job.paid === true,
+    freeMode,
     updatedAt: job.updatedAt,
     downloadUrl: zipReady ? `/api/jobs/${job.id}/download` : null,
     // Filename is always available once complete (not gated on paid) so the UI can show
-    // place + size before checkout; only downloadUrl requires payment for globe.
+    // place + size before checkout; only downloadUrl requires payment for globe (unless freeMode).
     downloadFilename:
       job.status === "complete" && hasArtifacts ? downloadFilename : null,
     placeName: job.request.placeName,
@@ -837,7 +844,7 @@ app.get("/api/jobs/:id/download", async (c) => {
   if (mode === "map" && format === "pdf") {
     return c.json({ error: "PDF download is only available for globe jobs" }, 400);
   }
-  if (mode === "globe" && job.paid !== true) {
+  if (mode === "globe" && !globeZipUnlocked(job, c.env)) {
     return c.json({ error: "Payment required for globe download" }, 402);
   }
   if (job.status !== "complete") {
@@ -846,7 +853,7 @@ app.get("/api/jobs/:id/download", async (c) => {
   if (job.artifactsAvailable === false) {
     return c.json({ error: "Artifacts already removed" }, 410);
   }
-  if (!canDownloadZip(job)) {
+  if (!canDownloadZip(job, c.env)) {
     return c.json({ error: "Download not available" }, 403);
   }
 
@@ -877,12 +884,13 @@ app.get("/api/jobs/:id/download", async (c) => {
   }
 
   const artifacts = c.env.ARTIFACTS;
+  const workerEnv = c.env;
   const jobId = job.id;
   c.executionCtx.waitUntil(
     (async () => {
       await purgeJobArtifacts(artifacts, jobId);
       // One-time unlock: paid download clears paid so the URL cannot be reused.
-      if (mode === "globe") {
+      if (mode === "globe" && !isFreeMode(workerEnv)) {
         await markJobUnpaid(artifacts, jobId);
       }
     })(),

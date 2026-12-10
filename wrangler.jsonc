@@ -48,6 +48,7 @@
     "API_CALLBACK_ORIGIN": "https://globe.rgb.sk",
     "MONITOR_ORIGIN": "https://rgb.sk",
     "PAYPAL_MODE": "live",
-    "PAYPAL_CURRENCY": "EUR"
+    "PAYPAL_CURRENCY": "EUR",
+    "FREE_MODE": "on"
   }
 }

@@ -100,6 +100,8 @@ export interface JobResponse {
 	artifactsAvailable?: boolean;
 	/** Globe zip unlocked after PayPal capture. */
 	paid?: boolean;
+	/** Server FREE_MODE=on — globe checkout is bypassed. */
+	freeMode?: boolean;
 	/** Bumps when progress/files change — use to cache-bust preview URLs. */
 	updatedAt?: string;
 	downloadUrl?: string | null;

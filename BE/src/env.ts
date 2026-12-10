@@ -57,4 +57,15 @@ export interface Env {
   USER_PAYPAL?: string;
   PASS_PAYPAL?: string;
   PAYPAL_CURRENCY?: string;
+
+  /**
+   * When `on`, globe downloads skip PayPal (map downloads were already free).
+   * Toggle via root `.env` / `.dev.vars` / wrangler `vars` — no redeploy of secrets needed.
+   */
+  FREE_MODE?: string;
+}
+
+/** True when `FREE_MODE=on` (case-insensitive). Any other value keeps PayPal gating. */
+export function isFreeMode(env: Env): boolean {
+  return (env.FREE_MODE ?? "").trim().toLowerCase() === "on";
 }

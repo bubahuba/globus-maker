@@ -29,7 +29,7 @@ alwaysApply: false
 | `PUT /api/jobs/:id/files/:name` | Processor uploads preview SVG/JPEG |
 | `PUT /api/jobs/:id/zip` | Processor uploads finished `stripes.zip` (marks complete) |
 | `GET /api/jobs/:id/files/:name` | Serve preview SVG/JPEG |
-| `GET /api/jobs/:id/download` | Download zip or `?format=pdf` (globe requires `paid`) |
+| `GET /api/jobs/:id/download` | Download zip or `?format=pdf` (globe requires `paid` unless `FREE_MODE=on`) |
 | `GET /api/paypal/config` | Public PayPal client id / amount |
 | `POST /api/paypal/orders` | Create PayPal order for globe zip |
 | `POST /api/paypal/orders/:orderId/capture` | Capture + unlock globe zip |

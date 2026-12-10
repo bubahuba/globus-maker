@@ -30,6 +30,7 @@ const env: Env = {
   USER_PAYPAL: process.env.USER_PAYPAL,
   PASS_PAYPAL: process.env.PASS_PAYPAL,
   PAYPAL_CURRENCY: process.env.PAYPAL_CURRENCY,
+  FREE_MODE: process.env.FREE_MODE,
 };
 
 const executionCtx = {
@@ -58,6 +59,7 @@ console.log(
     env.PAYPAL_CLIENT_ID || env.USER_PAYPAL ? "configured" : "missing"
   }`,
 );
+console.log(`FREE_MODE: ${env.FREE_MODE?.trim() || "off"} (globe downloads ${env.FREE_MODE?.trim().toLowerCase() === "on" ? "skip checkout" : "require PayPal"})`);
 
 serve({
   fetch: (request) => app.fetch(request, env, executionCtx),

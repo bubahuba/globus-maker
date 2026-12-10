@@ -12,6 +12,9 @@ PROCESSOR_URL=https://globus-processor.rgb.sk
 # Monitor host with PHP /globe-preview list+save (FE /latest-planet archive proxy).
 MONITOR_ORIGIN=https://rgb.sk
 
+# Globe downloads: `on` skips PayPal; anything else keeps payment gating.
+FREE_MODE=on
+
 # PayPal Checkout (sandbox) — copy values from `.env`
 PAYPAL_MODE=sandbox
 USER_PAYPAL=
